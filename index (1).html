@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Campus Green – Plant Monitoring Dashboard</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f2f8f5;--card:#fff;--ink:#10241b;--mut:#55695f;--line:#d9e6df;--ok:#137a48;--okb:#dff4e8;--wn:#a35f00;--wnb:#fff0d2;--cr:#b42323;--crb:#fde3e3;--in:#1e56a8;--inb:#e1ecfb;--btn:#0b4d3a;--sh:0 1px 2px rgba(16,36,27,.05),0 10px 28px rgba(16,36,27,.07)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1612;--card:#12231c;--ink:#e6f3ec;--mut:#9bb3a7;--line:#23382f;--ok:#5fe0a0;--okb:#14392a;--wn:#ffc15c;--wnb:#3b2d10;--cr:#ff9090;--crb:#431d1d;--in:#8fb8ff;--inb:#1b2c4a;--btn:#1fa971;--sh:0 10px 28px rgba(0,0,0,.3)}}
+:root[data-theme="dark"]{--bg:#0b1612;--card:#12231c;--ink:#e6f3ec;--mut:#9bb3a7;--line:#23382f;--ok:#5fe0a0;--okb:#14392a;--wn:#ffc15c;--wnb:#3b2d10;--cr:#ff9090;--crb:#431d1d;--in:#8fb8ff;--inb:#1b2c4a;--btn:#1fa971;--sh:0 10px 28px rgba(0,0,0,.3)}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 ui-sans-serif,system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--card);z-index:50}
+h1,h2,h3{margin:0;line-height:1.25}h2{font-size:clamp(18px,2.4vw,22px)}h3{font-size:15px}
+a{color:inherit}.mut{color:var(--mut)}
+:focus-visible{outline:3px solid #2fbf85;outline-offset:2px}
+.i{flex:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.app{display:grid;grid-template-columns:236px minmax(0,1fr)}
+.side{position:sticky;top:0;height:100dvh;overflow:auto;display:flex;flex-direction:column;gap:18px;padding:22px 14px;color:#d6ece2;background:radial-gradient(120% 60% at 0 0,#14705a 0,transparent 60%),linear-gradient(180deg,#0b4d3a,#06291f);z-index:40}
+.brand{display:flex;gap:10px;align-items:center;padding:0 6px}.brand b{display:block;font-size:20px;letter-spacing:.14em;color:#fff;line-height:1}.brand small{font-size:12px;opacity:.8}
+nav{display:grid;gap:4px}
+nav a{display:flex;gap:12px;align-items:center;min-height:46px;padding:0 14px;border-radius:12px;text-decoration:none;transition:background .2s}
+nav a:hover{background:rgba(255,255,255,.08)}
+nav a[aria-current=page]{background:rgba(255,255,255,.15);color:#fff;font-weight:600;box-shadow:inset 3px 0 #54e0a4}
+.tag{margin:auto 6px 0;font-size:12.5px;opacity:.75}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;align-items:center;gap:12px;padding:12px clamp(14px,3vw,28px);background:var(--card);border-bottom:1px solid var(--line)}
+.top h1{font-size:17px}.asof{margin-left:auto;font-size:12.5px;color:var(--ok);background:var(--okb);padding:4px 10px;border-radius:99px;white-space:nowrap}
+.burger{display:none;place-items:center;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:inherit;cursor:pointer}
+.scrim{display:none}
+main{padding:clamp(14px,3vw,28px);max-width:1480px;margin:0 auto;outline:0;display:grid;gap:18px;align-content:start}
+.demo{padding:10px 14px;border-radius:12px;background:var(--wnb);color:var(--wn);font-size:13.5px}
+.mets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.met{display:flex;align-items:center;gap:12px;padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--card);box-shadow:var(--sh)}
+.met b{display:block;font-size:28px;line-height:1.1}.met span{font-size:13px;color:var(--mut)}
+.mt .i,.mH .i{color:var(--ok)}.mA .i{color:var(--wn)}.mC .i{color:var(--cr)}
+.mH{background:var(--okb)}.mA{background:var(--wnb)}.mC{background:var(--crb)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+.rail,.two{display:grid;gap:18px}.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start}
+.pn{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--sh);min-width:0}
+.hd{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.btn{display:inline-flex;gap:8px;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--btn);background:var(--btn);color:#fff;font-weight:600;font-size:14px;font-family:inherit;cursor:pointer;text-decoration:none}
+.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.tb{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;align-items:center}
+.srch{position:relative;flex:1 1 220px;min-width:0}.srch .i{position:absolute;left:12px;top:13px;color:var(--mut);pointer-events:none}.srch input{padding-left:38px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:13.5px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--btn);color:#fff;border-color:var(--btn)}
+input,select,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:14px}
+.card{all:unset;box-sizing:border-box;display:block;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-3px);box-shadow:var(--sh)}.card:focus-visible{outline:3px solid #2fbf85;outline-offset:2px}
+.ph,.card img,dialog img{display:grid;place-items:center;width:100%;aspect-ratio:4/3;object-fit:cover;color:rgba(255,255,255,.85);background:linear-gradient(145deg,hsl(var(--h,120) 45% 58%),hsl(calc(var(--h,120) + 28) 52% 28%))}
+.cb{display:grid;gap:4px;padding:12px}.cb .t{display:flex;justify-content:space-between;gap:6px;align-items:center;flex-wrap:wrap}
+.id{font-size:12.5px;color:var(--mut)}.nm{font-size:16px}.meta{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--mut);min-width:0;overflow-wrap:anywhere}
+.bd,.tg{display:inline-flex;gap:5px;align-items:center;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.bd::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.sH,.tCompleted{background:var(--okb);color:var(--ok)}.sA{background:var(--wnb);color:var(--wn)}.sC,.tOverdue{background:var(--crb);color:var(--cr)}.tUpcoming{background:var(--inb);color:var(--in)}
+.empty{grid-column:1/-1;text-align:center;padding:28px 0;color:var(--mut)}
+.dn{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.dn svg{width:132px;height:132px;color:var(--ink);flex:none}
+.dn circle.s{animation:draw 1.1s ease-out}@keyframes draw{from{stroke-dasharray:0 100}}
+.lg{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:13.5px;flex:1 1 120px}.lg li{display:flex;align-items:center;gap:8px}.lg i{width:10px;height:10px;border-radius:50%}.lg b{margin-left:auto}
+.srow{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 0;border-top:1px solid var(--line);font-size:13.5px}.srow small{grid-column:1/-1;color:var(--mut)}
+.act{display:grid;gap:1px;padding:10px 0;border-top:1px solid var(--line);font-size:13.5px}.act small{color:var(--mut)}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:700px;font-size:13.5px}th,td{text-align:left;padding:10px 8px;border-top:1px solid var(--line)}
+.sp{display:flex;justify-content:space-between;margin:12px 0 4px}.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;border-radius:99px}
+.bH{background:#1fa971}.bA{background:#f5a623}.bC{background:#e5484d}
+.fm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.fm label{display:grid;gap:6px;font-size:13px;font-weight:600}.full{grid-column:1/-1}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}ol{margin:10px 0 0;padding-left:20px;display:grid;gap:8px}
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);padding:18px;width:min(92vw,460px);max-height:88dvh}dialog::backdrop{background:rgba(5,20,14,.55);backdrop-filter:blur(3px)}
+dialog img,dialog .ph{border-radius:12px;margin:12px 0}.dh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.x{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:inherit;cursor:pointer}
+.dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}.dl dt{color:var(--mut)}.dl dd{margin:0;overflow-wrap:anywhere}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,16px);opacity:0;pointer-events:none;background:#0b4d3a;color:#fff;padding:10px 18px;border-radius:99px;font-size:14px;transition:.25s;z-index:60;max-width:90vw}#toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:1100px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){
+.app{grid-template-columns:minmax(0,1fr)}
+.side{position:fixed;inset:0 auto 0 0;height:auto;width:min(290px,86vw);transform:translateX(-102%);transition:transform .28s ease;padding-top:calc(22px + env(safe-area-inset-top,0px))}
+.dr .side{transform:none}.burger{display:grid}
+.scrim{display:block;position:fixed;inset:0;background:rgba(5,20,14,.5);opacity:0;pointer-events:none;transition:opacity .28s;z-index:35}.dr .scrim{opacity:1;pointer-events:auto}}
+@media (max-width:700px){.mets{grid-template-columns:repeat(2,minmax(0,1fr))}.fm{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:340px){.mets{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side" id="side" aria-label="Main menu">
+<div class="brand"><svg width="36" height="36" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2be0b0"/><stop offset="1" stop-color="#2f5bea"/></linearGradient></defs><path d="M9 4C5 7 5 16 9 27c7 2 18-6 18-11 0-5-12-9-18-12z" fill="url(#lg)"/></svg><div><b>AMSA</b><small>Overseas · Campus Green</small></div></div>
+<nav id="nav" aria-label="Sections"></nav>
+<p class="tag">Keep our campus green and healthy</p>
+</aside>
+<div class="scrim" id="scrim"></div>
+<div>
+<header class="top"><button class="burger" id="bg" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="side"></button><h1>Campus Green</h1><span class="asof" id="asof"></span></header>
+<main id="main" tabindex="-1"></main>
+</div>
+</div>
+<dialog id="dlg" aria-label="Plant details"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ---------- DATA (equivalent of src/data/plants.js) ----------
+   Row: [name, location, status H/A/C, updated, last watered, next watering, notes]
+   Dates are MM-DD in 2026. Blank = Unknown. DEMO values from the BRD design reference. */
+const D=[
+["Neem","Main Gate","H","10-19","10-16","10-24",""],
+["Hibiscus","Admin Block","H","10-19","10-17","10-22",""],
+["Areca Palm","Library","H","10-18","10-17","10-20",""],
+["Bougainvillea","Parking Area","A","10-18","10-16","10-20","Leaves yellowing"],
+["Ashoka Tree","Front Lawn","H","10-19","10-16","10-24",""],
+["Mango Plant","Side Garden","H","10-17","10-15","10-22",""],
+["Tulsi Plant","Science Block","H","10-19","10-17","10-20",""],
+["Croton","Canteen","A","10-17","10-16","10-20",""],
+["Money Plant","Classroom Wing","H","10-19","10-17","10-22",""],
+["Gulmohar","Back Side","C","10-16","","10-24","Needs follow-up inspection"],
+["Curry Leaf","Staff Room Area","H","10-19","10-19","",""],
+["Jasmine","Pathway","H","10-19","10-19","",""],
+["Lemon Plant","Hostel Side","H","10-19","10-19","",""],
+["Bamboo","Boundary Wall","H","10-19","10-19","",""],
+["Rose Plant","Main Building","H","10-19","10-19","",""]];
+const A0=[[14,"Watered and cleaned","2026-10-19 10:30"],[0,"Fertilizer added","2026-10-19 09:15"],[3,"Leaves yellowing, needs attention","2026-10-18 16:20"],[6,"Pruned and cleaned","2026-10-18 11:00"],[9,"Marked Critical after inspection","2026-10-16 10:00"]];
+
+/* ---------- STATE ---------- */
+const $=id=>document.getElementById(id);
+const ST=['Healthy','Needs Attention','Critical'],KEY={Healthy:'H','Needs Attention':'A',Critical:'C'},C2={H:'Healthy',A:'Needs Attention',C:'Critical'};
+const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const dd=x=>x?'2026-'+x:'';
+const demo=()=>({p:D.map((r,i)=>({id:'PL-'+String(i+1).padStart(3,'0'),name:r[0],loc:r[1],st:C2[r[2]],upd:dd(r[3]),lw:dd(r[4]),nw:dd(r[5]),note:r[6],img:'campus-green-website/images/PL-'+String(i+1).padStart(3,'0')+'.jpg'})),a:A0.map(r=>({i:r[0],t:r[1],d:r[2],n:''}))});
+let S;try{S=JSON.parse(localStorage.getItem('cg1'))}catch(e){}
+if(!S||!Array.isArray(S.p)||!Array.isArray(S.a))S=demo();
+S.p.forEach((p,i)=>{p.img='campus-green-website/images/PL-'+String(i+1).padStart(3,'0')+'.jpg'});
+const save=()=>{try{localStorage.setItem('cg1',JSON.stringify(S))}catch(e){}};
+let v='dashboard',q='',f='All',tt;
+const V=['dashboard','plants','update','schedule','reports'];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=d=>{if(!d)return'Unknown';const[y,m,x]=d.split('-');return +x+' '+M[m-1]+' '+y};
+const fmtT=s=>fmt(s.slice(0,10))+(s.length>10?', '+s.slice(11):'');
+const u=x=>x?esc(x):'Unknown';
+const asOf=()=>S.p.reduce((m,p)=>p.upd>m?p.upd:m,'');
+const I={home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',sprout:'<path d="M12 21v-9"/><path d="M12 12C12 7 9 5 4 5c0 5 3 7 8 7zM12 14c0-4 2-6 7-6 0 4-2 6-7 6z"/>',plus:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/>',file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',pin:'<path d="M12 21s7-6 7-11.500a7 7 0 0 0-14 0C5 15 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>',check:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',alert:'<path d="M12 4 2.500 20h19z"/><path d="M12 10v4M12 17.500v.01"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>'};
+const ic=(n,s=18)=>`<svg class="i" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+const NAV=[['dashboard','Dashboard','home'],['plants','Plants','sprout'],['update','Add / Update','plus'],['schedule','Care Schedule','cal'],['reports','Reports','file']];
+
+/* ---------- PIECES ---------- */
+const badge=s=>`<span class="bd s${KEY[s]}">${esc(s)}</span>`;
+const pic=(p,i)=>p.img?`<img src="${esc(p.img)}" alt="${esc(p.name)} at ${esc(p.loc)}" loading="lazy">`:`<span class="ph" role="img" aria-label="Photo placeholder for ${esc(p.name)}, ${esc(p.loc)}" style="--h:${100+i*17%60}">${ic('sprout',56)}</span>`;
+const card=(p,i)=>`<button type="button" class="card" data-i="${i}" aria-label="${esc(p.name)}, ${esc(p.st)}. Open details">${pic(p,i)}<span class="cb"><span class="t"><span class="id">${esc(p.id)}</span>${badge(p.st)}</span><b class="nm">${esc(p.name)}</b><span class="meta">${ic('pin',14)} ${u(p.loc)}</span><span class="meta">${ic('cal',14)} Updated ${fmt(p.upd)}</span></span></button>`;
+const mets=()=>{const c=s=>S.p.filter(p=>p.st===s).length;return `<section class="mets" aria-label="Summary">${[['sprout',S.p.length,'Total Plants','t'],['check',c('Healthy'),'Healthy','H'],['clock',c('Needs Attention'),'Needs Attention','A'],['alert',c('Critical'),'Critical','C']].map(([i,n,l,k])=>`<div class="met m${k}">${ic(i,28)}<div><b>${n}</b><span>${l}</span></div></div>`).join('')}</section>`};
+const toolbar=()=>{const n=s=>S.p.filter(p=>p.st===s).length,ch=[['All','All ('+S.p.length+')'],['Healthy','Healthy ('+n('Healthy')+')'],['Needs Attention','Attention ('+n('Needs Attention')+')'],['Critical','Critical ('+n('Critical')+')']];
+return `<div class="tb"><div class="srch">${ic('search')}<label class="sr" for="q">Search by plant name or ID</label><input id="q" type="search" placeholder="Search name or ID, e.g. Neem or PL-004" autocomplete="off" value="${esc(q)}"></div><div class="chips" role="group" aria-label="Filter by health status">${ch.map(([k,l])=>`<button type="button" class="chip" data-f="${k}" aria-pressed="${k===f}">${l}</button>`).join('')}</div></div>`};
+const donut=()=>{const n=S.p.length||1;let o=25;const seg=[['Healthy','#1fa971'],['Needs Attention','#f5a623'],['Critical','#e5484d']].map(([s,c])=>{const k=S.p.filter(p=>p.st===s).length,x=k/n*100,r=`<circle class="s" cx="21" cy="21" r="15.9155" fill="none" stroke="${c}" stroke-width="5" stroke-dasharray="${x} ${100-x}" stroke-dashoffset="${o}"/>`;o-=x;return r}).join('');
+const lg=[['Healthy','#1fa971'],['Needs Attention','#f5a623'],['Critical','#e5484d']].map(([s,c])=>`<li><i style="background:${c}"></i>${s}<b>${S.p.filter(p=>p.st===s).length}</b></li>`).join('');
+return `<section class="pn"><h3>Plant Health Status</h3><div class="dn"><svg viewBox="0 0 42 42" role="img" aria-label="Health split of ${S.p.length} plants"><circle cx="21" cy="21" r="15.9155" fill="none" stroke="var(--line)" stroke-width="5"/>${seg}<text x="21" y="22" text-anchor="middle" font-size="8" font-weight="700" fill="currentColor">${S.p.length}</text><text x="21" y="27" text-anchor="middle" font-size="3.4" fill="currentColor">Plants</text></svg><ul class="lg">${lg}</ul></div></section>`};
+function sched(full){const a=asOf(),g={};S.p.forEach(p=>{if(p.lw&&p.lw===a)(g[a+'|Completed']||=[]).push(p.name);if(p.nw)(g[p.nw+'|'+(p.nw<a?'Overdue':'Upcoming')]||=[]).push(p.name)});
+const r=Object.keys(g).sort().map(k=>{const[d,t]=k.split('|'),x=g[k];return `<div class="srow"><b>${fmt(d)}</b><span class="tg t${t}">${t}</span><small>${x.length} plant${x.length>1?'s':''}${full?': '+x.map(esc).join(', '):''}</small></div>`});
+return r.length?r.slice(0,full?99:4).join(''):'<p class="mut">No watering dates recorded yet.</p>'}
+const recent=n=>{const l=[...S.a].sort((x,y)=>y.d.localeCompare(x.d)).slice(0,n);return l.length?l.map(a=>`<div class="act"><b>${esc((S.p[a.i]||{}).name)}</b><span>${esc(a.t)}${a.n?' – '+esc(a.n):''}</span><small>${fmtT(a.d)}</small></div>`).join(''):'<p class="mut">No activity recorded yet.</p>'};
+const panel=(t,l,b)=>`<section class="pn"><div class="hd"><h3>${t}</h3><a href="#${l}">View all</a></div>${b}</section>`;
+const csv=()=>[['Plant ID','Plant Name','Location','Health Status','Last Updated','Last Watered','Next Watering','Notes']].concat(S.p.map(p=>[p.id,p.name,p.loc,p.st,p.upd,p.lw,p.nw,p.note])).map(r=>r.map(c=>'"'+String(c||'').replace(/"/g,'""')+'"').join(',')).join('\n');
+
+/* ---------- VIEWS ---------- */
+const demoBar='<div class="demo" role="note"><b>Demo data.</b> Names, locations and dates come from the BRD design reference. Replace them with verified inspection data. Missing values show as “Unknown”.</div>';
+const views={
+dashboard:()=>`${demoBar}${mets()}<div class="cols"><section class="pn" aria-labelledby="ot"><div class="hd"><h2 id="ot">Plants Overview <span id="cnt"></span></h2><a class="btn" href="#update">${ic('plus')} Update Plant Data</a></div>${toolbar()}<div id="grid"></div></section><aside class="rail" aria-label="Summary panels">${donut()}${panel('Watering Schedule','schedule',sched(false))}${panel('Recent Updates','schedule',recent(4))}</aside></div>`,
+plants:()=>`<h2>Plants <span id="cnt"></span></h2><section class="pn">${toolbar()}<div id="grid"></div></section>`,
+schedule:()=>`<h2>Care Schedule</h2><div class="two"><section class="pn"><h3>Watering schedule</h3>${sched(true)}</section><section class="pn"><h3>Recent activity</h3>${recent(50)}</section></div>`,
+update:()=>`<h2>Add / Update Plant Data</h2><div class="two"><form id="uf" class="pn fm" novalidate><label class="full">Plant<select id="up">${S.p.map((p,i)=>`<option value="${i}">${esc(p.id)} – ${esc(p.name)}</option>`).join('')}</select></label><label>Plant name<input id="un" required></label><label>Campus location<input id="ul"></label><label class="full">Health status (from real inspection)<select id="us">${ST.map(s=>`<option>${s}</option>`).join('')}</select></label><label>Last updated<input id="ud" type="date"></label><label>Last watered<input id="uw" type="date"></label><label>Next watering<input id="ux" type="date"></label><label class="full">Growth and care notes<textarea id="ut" rows="3"></textarea></label><div class="full row"><button class="btn" type="submit">Save update</button><button class="btn ghost" type="button" data-act="json">Copy data as JSON</button><button class="btn ghost" type="button" data-act="reset">Reset demo data</button></div></form><section class="pn"><h3>How updates reach everyone</h3><ol><li>Choose a plant and enter only what you actually observed. Leave a date blank if unknown.</li><li>Select Save update. This changes the dashboard in this browser right away.</li><li>Select Copy data as JSON and paste it into <code>src/data/plants.js</code>.</li><li>Commit and push to GitHub. CI/CD runs its checks, then publishes for visitors.</li></ol></section></div>`,
+reports:()=>{const n=S.p.length||1,fu=S.p.filter(p=>p.st!=='Healthy');return `<h2>Reports</h2><div class="two"><section class="pn"><h3>Health summary</h3>${ST.map(s=>{const k=S.p.filter(p=>p.st===s).length;return `<div class="sp"><span>${s}</span><b>${k}</b></div><div class="bar"><i class="b${KEY[s]}" style="width:${k/n*100}%"></i></div>`}).join('')}</section><section class="pn"><h3>Needs follow-up</h3>${fu.length?fu.map(p=>`<div class="act"><b>${esc(p.name)} ${badge(p.st)}</b><small>${u(p.loc)} · ${esc(p.note||'No notes')}</small></div>`).join(''):'<p class="mut">All plants are healthy.</p>'}</section></div><section class="pn"><div class="hd"><h3>All plants</h3><button class="btn ghost" type="button" data-act="csv">Copy as CSV</button></div><div class="tw"><table><thead><tr><th>ID</th><th>Name</th><th>Location</th><th>Status</th><th>Updated</th><th>Last watered</th><th>Next watering</th><th>Notes</th></tr></thead><tbody>${S.p.map(p=>`<tr><td>${esc(p.id)}</td><td>${esc(p.name)}</td><td>${u(p.loc)}</td><td>${badge(p.st)}</td><td>${fmt(p.upd)}</td><td>${fmt(p.lw)}</td><td>${fmt(p.nw)}</td><td>${u(p.note)}</td></tr>`).join('')}</tbody></table></div></section>`}
+};
+
+/* ---------- ACTIONS ---------- */
+function paint(first){const g=$('grid');if(!g)return;const t=q.trim().toLowerCase(),l=S.p.map((p,i)=>[p,i]).filter(([p])=>(f==='All'||p.st===f)&&(p.name+' '+p.id).toLowerCase().includes(t));
+g.className='grid';g.innerHTML=l.length?l.map(([p,i])=>card(p,i)).join(''):'<p class="empty">No plants match. Clear the search or choose All.</p>';
+if($('cnt'))$('cnt').textContent='('+l.length+')';document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===f))}
+function fill(){const p=S.p[+$('up').value];$('un').value=p.name;$('ul').value=p.loc;$('us').value=p.st;$('ud').value=p.upd;$('uw').value=p.lw;$('ux').value=p.nw;$('ut').value=p.note}
+function render(){$('nav').innerHTML=NAV.map(([k,l,i])=>`<a href="#${k}"${k===v?' aria-current="page"':''}>${ic(i,20)}${l}</a>`).join('');$('main').innerHTML=views[v]();$('asof').textContent='Data as of '+fmt(asOf());paint();if(v==='update')fill()}
+function openPlant(i){const p=S.p[i],a=S.a.filter(x=>x.i===i).sort((x,y)=>y.d.localeCompare(x.d));
+$('dlg').innerHTML=`<div class="dh"><h2>${esc(p.name)}</h2><button class="x" type="button" data-act="close" aria-label="Close details">${ic('x')}</button></div>${pic(p,i)}<p class="row">${esc(p.id)} ${badge(p.st)}</p><dl class="dl"><dt>Location</dt><dd>${u(p.loc)}</dd><dt>Last updated</dt><dd>${fmt(p.upd)}</dd><dt>Last watered</dt><dd>${fmt(p.lw)}</dd><dt>Next watering</dt><dd>${fmt(p.nw)}</dd><dt>Care notes</dt><dd>${u(p.note)}</dd></dl><h3 style="margin-top:16px">Activity</h3>${a.length?a.map(x=>`<div class="act"><span>${esc(x.t)}</span><small>${fmtT(x.d)}</small></div>`).join(''):'<p class="mut">No activity recorded.</p>'}`;$('dlg').showModal()}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2800)}
+async function copy(t,m){let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch(_){}a.remove()}toast(ok?m:'Copy is blocked in this view. Open the page in a full browser tab.')}
+function act(a,t){if(a==='close')$('dlg').close();else if(a==='csv')copy(csv(),'CSV copied');else if(a==='json')copy(JSON.stringify(S.p,null,2),'JSON copied');
+else if(a==='reset'){if(!t.dataset.arm){t.dataset.arm=1;t.textContent='Tap again to confirm';setTimeout(()=>{delete t.dataset.arm;t.textContent='Reset demo data'},4000)}else{try{localStorage.removeItem('cg1')}catch(e){}S=demo();render();toast('Demo data restored')}}}
+
+/* ---------- EVENTS ---------- */
+const mq=matchMedia('(max-width:900px)'),bg=$('bg'),side=$('side');
+bg.innerHTML=ic('menu',22);
+function drawer(o){document.body.classList.toggle('dr',o);bg.setAttribute('aria-expanded',o);bg.setAttribute('aria-label',o?'Close menu':'Open menu');side.inert=mq.matches&&!o;if(o)side.querySelector('a').focus()}
+bg.onclick=()=>drawer(!document.body.classList.contains('dr'));$('scrim').onclick=()=>drawer(false);mq.onchange=()=>drawer(false);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('dr')){drawer(false);bg.focus()}});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-f],[data-i],[data-act]');if(!t){if(e.target===$('dlg'))$('dlg').close();return}
+if(t.dataset.f)f=t.dataset.f,paint();else if(t.dataset.i!==undefined)openPlant(+t.dataset.i);else act(t.dataset.act,t)});
+document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;paint()}});
+document.addEventListener('change',e=>{if(e.target.id==='up')fill()});
+document.addEventListener('submit',e=>{if(e.target.id!=='uf')return;e.preventDefault();const i=+$('up').value,p=S.p[i],n=$('un').value.trim();if(!n)return toast('Enter a plant name first');
+Object.assign(p,{name:n,loc:$('ul').value.trim(),st:$('us').value,upd:$('ud').value||p.upd,lw:$('uw').value,nw:$('ux').value,note:$('ut').value.trim()});
+S.a.unshift({i,t:'Record updated: '+p.st,d:p.upd,n:p.note});save();$('up').options[i].text=p.id+' – '+p.name;$('asof').textContent='Data as of '+fmt(asOf());toast('Saved '+p.name+' in this browser')});
+function route(first){const h=location.hash.slice(1);v=V.includes(h)?h:'dashboard';render();drawer(false);if(!first){scrollTo(0,0);$('main').focus({preventScroll:true})}}
+addEventListener('hashchange',()=>route());route(true);
+</script>
+</body>
+</html>
