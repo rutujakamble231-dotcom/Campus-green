@@ -130,7 +130,19 @@ const dd=x=>x?'2026-'+x:'';
 const demo=()=>({p:D.map((r,i)=>({id:'PL-'+String(i+1).padStart(3,'0'),name:r[0],loc:r[1],st:C2[r[2]],upd:dd(r[3]),lw:dd(r[4]),nw:dd(r[5]),note:r[6]})),a:A0.map(r=>({i:r[0],t:r[1],d:r[2],n:''}))});
 let S;try{S=JSON.parse(localStorage.getItem('cg1'))}catch(e){}
 if(!S||!Array.isArray(S.p)||!Array.isArray(S.a))S=demo();
+// Local photos included in the repository. Plants without supplied photos keep their placeholders.
+const IMAGE_BY_NAME={
+  'Mango Plant':'images/mango-plant.jpg',
+  'Areca Palm':'images/areca-palm.jpg',
+  'Hibiscus':'images/hibiscus.jpg',
+  'Bougainvillea':'images/bougainvillea.jpg',
+  'Tulsi Plant':'images/tulsi-plant.jpg',
+  'Croton':'images/croton.jpg',
+  'Money Plant':'images/money-plant.jpg'
+};
+S.p.forEach(p=>{if(IMAGE_BY_NAME[p.name])p.img=IMAGE_BY_NAME[p.name]});
 const save=()=>{try{localStorage.setItem('cg1',JSON.stringify(S))}catch(e){}};
+save();
 let v='dashboard',q='',f='All',tt;
 const V=['dashboard','plants','update','schedule','reports'];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
